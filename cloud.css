@@ -1,0 +1,162 @@
+/* 甘雨 · 绵云 | WorkBuddy AI */
+:root{
+ --cn-ink:#403553; --cn-mid:#695f7b; --cn-link:#515ca0; --cn-line:#dfd9eb;
+ --cn-nav:#f5f2fc; --cn-hover:#ebe6f9; --cn-on:#dee4ff; --cn-base:#fffdf9;
+ --cn-top:#fff2df; --cn-halo:#fff7e6; --cn-glass:#fffdf9ea; --cn-bar:#f0e6e4;
+ --cn-edge:#ffffffeb; --cn-chip:#fffaf2f0; --cn-bubble:#e7eaff; --cn-pink:#ffe8ed;
+ --cn-shadow:0 10px 35px -9px #693e7933,0 1px 6px #70406512;
+ --cn-art-filter:brightness(1); --cn-day:#fff8ef; --cn-spot:#7681bf;
+}
+@NIGHT_OPEN@
+:root{
+ --cn-ink:#f4edff; --cn-mid:#cec4e3; --cn-link:#bfcbff; --cn-line:#514963;
+ --cn-nav:#232236; --cn-hover:#3a354b; --cn-on:#474267; --cn-base:#211f32;
+ --cn-top:#242337; --cn-halo:#36314c; --cn-glass:#2b293fed; --cn-bar:#39354d;
+ --cn-edge:#766a90a1; --cn-chip:#332e48f2; --cn-bubble:#403e66; --cn-pink:#593f59;
+ --cn-shadow:0 14px 38px -9px #130f28a1,0 2px 6px #1d122933;
+ --cn-art-filter:brightness(.77) saturate(.92); --cn-day:#312d44; --cn-spot:#c4caff;
+}
+@NIGHT_CLOSE@
+/* 只在主窗口使用色板，不改设置页与嵌入的网页。 */
+:root :is(.conversation-list,.conversation-sidebar,.wb-home-route,.main-content--chat,.main-content--welcome,.workbuddy-topbar,.cb-sidebar-nav,.claw-sidebar-drawer,.conversation-page-chrome),
+:root :is(.wb-home-route,.main-content--chat,.main-content--welcome,.conversation-page-chrome) :is(.cr-theme,.cbChat,.cr-input-toolbar,.wb-home-composer__input-slot) {
+ --wb-bg-primary:var(--cn-base)!important; --wb-bg-secondary:var(--cn-nav)!important;
+ --wb-bg-tertiary:var(--cn-bar)!important; --wb-bg-hover:var(--cn-hover)!important;
+ --wb-bg-active:var(--cn-on)!important; --wb-text-primary:var(--cn-ink)!important;
+ --wb-text-secondary:var(--cn-mid)!important; --wb-icon-primary:var(--cn-ink)!important;
+ --wb-icon-secondary:var(--cn-mid)!important; --wb-color-text-primary:var(--cn-ink)!important;
+ --wb-color-text-secondary:var(--cn-mid)!important; --wb-color-text-tertiary:var(--cn-mid)!important;
+ --wb-color-border-primary:var(--cn-line)!important; --wb-color-border-solid:var(--cn-line)!important;
+ --cb-sidebar-bg:var(--cn-nav)!important; --cb-bg-primary:var(--cn-base)!important;
+ --cb-bg-secondary:var(--cn-nav)!important; --cb-user-bubble-bg:var(--cn-bubble)!important;
+ --cb-user-bubble-color:var(--cn-ink)!important; --cb-main-area-background:var(--cn-base)!important;
+ --cr-bg-canvas:var(--cn-base)!important; --cr-bg-elevated:var(--cn-base)!important;
+ --cr-text-primary:var(--cn-ink)!important; --cr-text-secondary:var(--cn-mid)!important;
+ --cr-text-tertiary:var(--cn-mid)!important; --cr-icon-primary:var(--cn-ink)!important;
+ --cr-icon-secondary:var(--cn-mid)!important; --cr-text-link:var(--cn-link)!important;
+ --cr-border-default:var(--cn-line)!important; --cr-focus-border:var(--cn-spot)!important;
+ --cr-user-bubble-bg:var(--cn-bubble)!important; --cr-bg-hover:var(--cn-hover)!important;
+ --cr-bg-input-inset:var(--cn-nav)!important; --cr-send-button-fill:var(--cn-link)!important;
+ --cr-send-button-fill-disabled:color-mix(in srgb,var(--cn-link) 45%,var(--cn-base))!important;
+ --cr-message-list-bottom-mask-bg:var(--cn-base)!important;
+ --cr-bg-code-inline:var(--cn-hover)!important; --cr-bg-code:var(--cn-nav)!important;
+ --cr-bg-code-header:var(--cn-bar)!important; --wb-scrollbar-thumb:#9289b260!important;
+ --wb-todo-menu-bg-active:var(--cn-on)!important; --wb-todo-menu-bg-hover:var(--cn-hover)!important;
+ color:var(--cn-ink)!important;
+}
+:root :is(.wb-home-route,.main-content--chat,.conversation-list,.conversation-page-chrome) ::selection {color:var(--cn-ink);background:var(--cn-pink)}
+:root :is(.cb-sidebar-nav,.claw-sidebar-drawer) {
+ background:var(--cn-nav)!important; color:var(--cn-ink)!important;
+}
+:root :is(.conversation-list,.conversation-list-topbar,.conversation-list-header,.conversation-list-content,.conversation-list-footer) {
+ background:var(--cn-nav)!important; color:var(--cn-ink)!important;
+}
+/* 左侧栏：壁纸打底 + 半透明色板叠底，内部各层透明透出壁纸。 */
+:root .conversation-sidebar{
+ background:linear-gradient(color-mix(in srgb,var(--cn-nav) calc(100% - var(--cn-chat)),transparent),color-mix(in srgb,var(--cn-nav) calc(100% - var(--cn-chat)),transparent))!important;
+}
+:root .conversation-sidebar :is(.conversation-list,.conversation-list-topbar,.conversation-list-header,.conversation-list-content,.conversation-list-footer) {
+ background:transparent!important; color:var(--cn-ink)!important;
+}
+:root .conversation-sidebar .conversation-section-label {
+ background:color-mix(in srgb,var(--cn-nav) 84%,transparent)!important; backdrop-filter:blur(8px); color:var(--cn-ink)!important;
+}
+:root .conversation-sidebar .conversation-section-content .collapsible-section-header {background:transparent!important}
+:root .conversation-sidebar .conversation-section-content .collapsible-section-header:hover {background:color-mix(in srgb,var(--cn-hover) 70%,transparent)!important}
+:root .conversation-list{box-shadow:inset -1px 0 #9588bc26}
+:root .conversation-list :is(.conversation-list-tab-button,.conversation-section-label-text,.user-menu-trigger-name,.cb-agent-card,[class*="_titleStatic_"],[class*="_titleFade_"]) {color:var(--cn-ink)!important}
+:root .conversation-list :is(.conversation-list-tab-button,.user-menu-trigger,.cb-agent-card):hover {background-color:color-mix(in srgb,var(--cn-hover) 72%,transparent)!important}
+:root .conversation-list :is(.conversation-list-nav-item-active,.conversation-list-tab-button.active,.cb-agent-card--selected) {background-color:color-mix(in srgb,var(--cn-on) 82%,transparent)!important;color:var(--cn-link)!important}
+:root .conversation-list :is(.cb-agent-card__time-wrapper,.cb-agent-card__time-wrapper *, .conversation-section-label-text) {color:var(--cn-mid)!important}
+/* 壁纸和动效均不接收鼠标事件，焦点及滚动仍由宿主处理。 */
+:root .wb-home-route:not(.wb-calendar-route),:root .main-content--welcome:not(:has(.wb-home-route)){
+ isolation:isolate;background:radial-gradient(ellipse at 50% 40%,var(--cn-halo),var(--cn-top))!important;
+}
+:root .wb-home-route:not(.wb-calendar-route)::before,:root .main-content--welcome:not(:has(.wb-home-route))::before{
+ content:"";pointer-events:none;position:absolute;z-index:-1;inset:var(--cn-offset) auto -2% calc(-1% - var(--cn-x)*.12);width:114%;
+ background:var(--cn-art) var(--cn-x) 68%/cover no-repeat;
+ mask-image:linear-gradient(transparent 2%,#000 39%);
+ opacity:var(--cn-opacity);filter:var(--cn-art-filter) blur(var(--cn-blur));
+}
+:root .wb-home-route:not(.wb-calendar-route)>.wb-home-route__bg-video{display:none!important}
+:root .wb-home-route :is(.wb-home-route__body,.wb-home-page,.wb-home-page__main-content,.workbuddy-topbar){background:transparent!important}
+:root .wb-home-page .wb-scene-tabs__viewport{margin-bottom:clamp(20px,4vh,46px)}
+:root .wb-home-page .wb-scene-tabs{background:var(--cn-bar)!important;box-shadow:inset 0 0 0 1px #9a82ad20}
+:root .wb-home-page .wb-scene-tabs__segmented{--wb-segmented-track-color-bg:transparent!important}
+:root .wb-home-page .wb-segmented__thumb{background:var(--cn-base)!important}
+:root .wb-home-page .wb-segmented__item{color:var(--cn-mid)!important}
+:root .wb-home-page .wb-segmented__item--active{color:var(--cn-link)!important}
+:root .wb-home-header__title,:root .wb-home-header__title>span {color:var(--cn-ink)!important;text-shadow:0 1px 9px var(--cn-halo)}
+:root .wb-home-route__footer>.wb-homepage-disclaimer{width:fit-content;max-width:100%;margin:auto;padding:1px 11px;box-sizing:border-box;border-radius:12px;background:var(--cn-glass);color:var(--cn-mid)!important}
+/* 飘动花瓣：主栏、会话容器、消息区与首页各两片，自上方缓缓飘落，不接收鼠标事件。 */
+:root .layout-window-frame__body::before,
+:root .layout-window-frame__body::after,
+:root .conversation-shell::before,
+:root .conversation-shell::after,
+:root .conversation-page-chrome .conversation-timeline::before,
+:root .conversation-page-chrome .conversation-timeline::after,
+:root .wb-home-route:not(.wb-calendar-route)>.wb-home-route__body::before,
+:root .wb-home-route:not(.wb-calendar-route)>.wb-home-route__body::after{
+ content:var(--cn-petals);position:absolute;top:-48px;pointer-events:none;z-index:6;
+ width:16px;height:22px;border:1.4px solid #a55c6bb3;background:#f6bdc4b0;
+ border-radius:80% 12% 76% 46%;opacity:0;will-change:translate,rotate,opacity;
+}
+:root .layout-window-frame__body::before{left:16%;--cn-sway:70px;animation:cloudnapFall 13s linear -1s infinite}
+:root .layout-window-frame__body::after{left:72%;width:13px;height:17px;border-color:#79618b9c;background:#cfccedbd;--cn-sway:-60px;animation:cloudnapFall 17s linear -9s infinite}
+:root .conversation-shell::before{left:38%;width:14px;height:19px;--cn-sway:-48px;animation:cloudnapFall 15s linear -6s infinite}
+:root .conversation-shell::after{left:88%;width:13px;height:17px;border-color:#79618b9c;background:#cfccedbd;--cn-sway:52px;animation:cloudnapFall 19s linear -13s infinite}
+:root .conversation-page-chrome .conversation-timeline::before{left:54%;width:13px;height:17px;border-color:#79618b9c;background:#cfccedbd;--cn-sway:46px;animation:cloudnapFall 16s linear -11s infinite}
+:root .conversation-page-chrome .conversation-timeline::after{left:26%;width:15px;height:20px;--cn-sway:-56px;animation:cloudnapFall 12.5s linear -3s infinite}
+:root .wb-home-route:not(.wb-calendar-route)>.wb-home-route__body::before{left:22%;--cn-sway:64px;animation:cloudnapFall 14s linear -4s infinite}
+:root .wb-home-route:not(.wb-calendar-route)>.wb-home-route__body::after{left:78%;width:13px;height:17px;border-color:#79618b9c;background:#cfccedbd;--cn-sway:-54px;animation:cloudnapFall 18s linear -11s infinite}
+@keyframes cloudnapFall{
+ 0%{translate:0 -20px;rotate:-24deg;opacity:0}
+ 8%{opacity:.92}
+ 30%{translate:var(--cn-sway,60px) 26vh;rotate:70deg}
+ 55%{translate:calc(var(--cn-sway,60px) * -.55) 52vh;rotate:160deg}
+ 80%{translate:calc(var(--cn-sway,60px) * 1.05) 80vh;rotate:250deg}
+ 90%{opacity:.86}
+ 100%{translate:calc(var(--cn-sway,60px) * .15) 110vh;rotate:330deg;opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+ :root .layout-window-frame__body::before,:root .layout-window-frame__body::after,
+ :root .conversation-shell::before,:root .conversation-shell::after,
+ :root .conversation-page-chrome .conversation-timeline::before,:root .conversation-page-chrome .conversation-timeline::after,
+ :root .wb-home-route:not(.wb-calendar-route)>.wb-home-route__body::before,
+ :root .wb-home-route:not(.wb-calendar-route)>.wb-home-route__body::after{animation:none;opacity:.85;top:12%}
+}
+:root :is(.wb-home-composer__input-slot,.main-content--chat,.conversation-input-area) .cr-input-box__main{
+ background:linear-gradient(128deg,var(--cn-bubble),var(--cn-pink))!important;box-shadow:var(--cn-shadow);
+}
+:root :is(.wb-home-composer__input-slot,.main-content--chat,.conversation-input-area) .cr-input-box .cr-input-container:not(.cr-input-container--voice-recording){
+ background:var(--cn-glass)!important;border-color:var(--cn-edge)!important;
+ box-shadow:inset 0 0 0 1px #9079b031;backdrop-filter:blur(10px);caret-color:var(--cn-link)
+}
+:root :is(.wb-home-composer__input-slot,.main-content--chat,.conversation-input-area) .cr-input-box .cr-input-container:not(.cr-input-container--voice-recording):focus-within{
+ box-shadow:inset 0 0 0 1.5px var(--cn-spot),0 0 0 3px #acb3f334;
+}
+:root :is(.wb-home-composer,.main-content--chat,.conversation-input-area) :is(.cr-input-editor-host,[class*="_editable_"],.cr-input-footer,.cr-input-footer-item:not(.cr-permission-setting--danger),.cr-model-selector__trigger,.cr-voice-trigger,.cr-add-menu__trigger){color:var(--cn-ink)!important}
+:root :is(.wb-home-composer,.main-content--chat,.conversation-input-area) [class*="_editable_"]::before{color:var(--cn-mid)!important}
+:root :is(.wb-home-composer,.main-content--chat,.conversation-input-area) .cr-input-toolbar__right{background:transparent!important}
+:root .wb-home-composer :is(.quick-actions__item,.wb-skill-rec-chip,.wb-home-composer__chip,.quick-actions__arrow){
+ background:var(--cn-chip)!important;color:var(--cn-ink)!important;border-color:var(--cn-line)!important;box-shadow:0 2px 6px #70547211
+}
+:root .wb-home-composer :is(.quick-actions__item,.wb-skill-rec-chip,.wb-home-composer__chip,.quick-actions__arrow):hover:not(:disabled){background:var(--cn-pink)!important}
+:root .wb-home-composer :is(.quick-actions__item--selected,.wb-skill-rec-chip--selected,.wb-home-composer__chip--active){color:var(--cn-link)!important;background:var(--cn-on)!important}
+:root .main-content--chat,:root .main-content--chat .workbuddy-topbar{background:var(--cn-base)!important}
+:root .main-content--chat .chat-container:not(:has(.cr-message-list)),:root .main-content--chat .cr-message-list{
+ background:linear-gradient(var(--cn-base),color-mix(in srgb,var(--cn-base) calc(100% - var(--cn-chat)),transparent) 68%,var(--cn-base)), var(--cn-art) var(--cn-x) 66%/cover no-repeat,var(--cn-base)!important;
+}
+/* 通铺：壁纸铺在整窗框架层，侧栏与对话区只叠半透明色板，内部各层透明，壁纸跨栏连续。 */
+:root .layout-window-frame:has(.conversation-page-chrome){
+ background:var(--cn-art) var(--cn-x) 68%/cover no-repeat,var(--cn-base)!important;
+}
+:root .layout-window-frame:has(.conversation-page-chrome) :is(.layout-window-frame__nav,.layout-window-frame__titlebar,.conversation-page-chrome,.conversation-shell,.conversation-shell__main,.conversation-timeline,.workbuddy-topbar){background:transparent!important}
+:root .layout-window-frame:has(.conversation-page-chrome) .layout-window-frame__body{
+ background:linear-gradient(var(--cn-base),color-mix(in srgb,var(--cn-base) calc(100% - var(--cn-chat)),transparent) 68%,var(--cn-base))!important;
+}
+:root :is(.main-content--chat,.conversation-page-chrome) :is(.cr-self-bubble,[class*="_userMessageBubble_"]){background:var(--cn-bubble)!important;color:var(--cn-ink)!important}
+@media(forced-colors:active){
+ :root .wb-home-route:not(.wb-calendar-route)::before,:root .main-content--welcome:not(:has(.wb-home-route))::before{content:none}
+}
+
