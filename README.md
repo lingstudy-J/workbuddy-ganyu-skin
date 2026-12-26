@@ -26,6 +26,14 @@
   - **官方直启**：把皮肤写进 WorkBuddy 的「同心圆」主题缓存并自动切换过去，之后直接打开 WorkBuddy 就是绵云皮肤，无需常驻本工具；支持一键还原。
 - **安全写入**：写入前核对原版文件摘要，原子替换并保留备份，遇到被改动或链接路径会停止覆盖；不修改官方安装包。
 
+## 检查更新与自动更新
+
+从 v1.1.0 起，点击主窗口底部的 **检查更新** 即可下载正式版并重启绵云。勾选 **启动绵云时自动更新** 后，每次启动绵云会检查并自动安装新版。该选项默认关闭。实时模式下请先停止实时模式。
+
+- v1.0.0 用户需先手动下载一次新版。仅打开 WorkBuddy 不会启动更新检查。使用官方直启的用户更新后需重新保存皮肤，才能刷新已写入的样式。
+- 请将程序放在可写目录。更新会核对 GitHub Release 的文件大小、SHA-256 和程序集版本，在同目录保留旧版 `.bak`。如需回退，退出绵云后可将备份改名为 `CloudNap.exe`，并关闭自动更新。
+- 发布时将 `Updates.cs` 的程序集版本与正式标签对应，例如 `1.1.0.0` 对应 `v1.1.0`，附件固定命名为 `CloudNap.exe`。
+
 ## 使用方法
 
 ### 运行环境
@@ -94,7 +102,7 @@
 build.cmd
 ```
 
-脚本使用 `%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe` 编译 `Skin.cs`、`Live.cs`、`Window.cs`，并把 `cloud.css`、`panel.js`、`cloudnap.png` 作为嵌入资源打包进 `CloudNap.exe`。修改样式或面板脚本后重新执行即可。
+脚本使用 `%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe` 编译 `Skin.cs`、`Live.cs`、`Window.cs`、`Updates.cs`，并把 `cloud.css`、`panel.js`、`cloudnap.png` 作为嵌入资源打包进 `CloudNap.exe`。修改样式或面板脚本后重新执行即可。
 
 ## 说明与限制
 
@@ -135,6 +143,12 @@ A small Windows utility that dresses **WorkBuddy AI** in a complete "Ganyu · Cl
   - **Live mode**: injects styles into the WorkBuddy main window over a loopback debugging port. Instant feedback, leaves the theme cache unchanged and removes live styles on exit.
   - **Official direct launch**: writes the skin into WorkBuddy's cached "Unity" (同心圆) theme and switches WorkBuddy to it, so opening WorkBuddy directly shows the skin without keeping this tool running. One-click restore.
 - **Safe writes**: verifies the stock file digest first, replaces atomically with a backup, refuses modified or linked paths, and never touches the official installation package.
+
+### Updates
+
+Starting with v1.1.0, stop live mode and click **检查更新** to check for stable releases. Enable **启动绵云时自动更新** to install updates on CloudNap startup. This is off by default. Users on v1.0.0 need one manual download. Direct launch users need to reopen CloudNap and save the skin again to refresh the cached styles.
+
+Use a writable folder. CloudNap checks the release size, SHA-256 and assembly version and keeps the previous executable as a `.bak` file beside the app.
 
 ### Usage
 
@@ -201,7 +215,7 @@ A small Windows utility that dresses **WorkBuddy AI** in a complete "Ganyu · Cl
 build.cmd
 ```
 
-The script compiles `Skin.cs`, `Live.cs` and `Window.cs` with `%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe` and embeds `cloud.css`, `panel.js` and `cloudnap.png` as resources. Re-run it after changing the stylesheet or the panel script.
+The script compiles `Skin.cs`, `Live.cs`, `Window.cs` and `Updates.cs` with `%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe` and embeds `cloud.css`, `panel.js` and `cloudnap.png` as resources. Re-run it after changing the stylesheet or the panel script.
 
 ### Notes
 

@@ -8,7 +8,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Net.WebSockets;
 
-class CloudNap : Form {
+partial class CloudNap : Form {
     Config cfg=new Config();
     static Color Ink=Color.FromArgb(61,54,82), Muted=Color.FromArgb(100,92,125), Tint=Color.FromArgb(237,235,250), Accent=Color.FromArgb(81,91,160);
     PictureBox banner;
@@ -24,11 +24,11 @@ class CloudNap : Form {
     bool busy,allowClose,sync;
     readonly System.Windows.Forms.Timer tick=new System.Windows.Forms.Timer{Interval=850};
     [DllImport("user32.dll")]static extern bool SetProcessDPIAware();
-    [STAThread]static void Main(){
+    [STAThread]static void Main(string[] args){
         bool first;
         using(var mutex=new Mutex(true,@"Local\WorkBuddy.CloudNap.UI",out first)){
             SetProcessDPIAware();Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
-            if(!first){MessageBox.Show("绵云已运行，请点击任务栏或托盘中的花朵图标。","甘雨 · 绵云");return;}
+            if(!first&&args.Length==1&&args[0]=="--updated"){try{first=mutex.WaitOne(10000);}catch(AbandonedMutexException){first=true;}}if(!first){MessageBox.Show("绵云已运行，请点击任务栏或托盘中的花朵图标。","甘雨 · 绵云");return;}
             Application.Run(new CloudNap());
         }
     }
@@ -46,7 +46,7 @@ class CloudNap : Form {
         AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
         Font=new Font("Microsoft YaHei UI",9);Text="甘雨 · 绵云    |    WorkBuddy AI";BackColor=Color.FromArgb(254,252,250);
         ForeColor=Ink;StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
-        ClientSize=new Size(512,622);Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        ClientSize=new Size(512,654);Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         controls=Place(this,new Panel(),0,0,512,531);
         banner=Place(controls,new PictureBox{SizeMode=PictureBoxSizeMode.Zoom},0,0,512,148);
         banner.Paint+=DrawPreview;
@@ -78,7 +78,7 @@ class CloudNap : Form {
         Resize+=(s,e)=>{if(WindowState==FormWindowState.Minimized&&live!=null){tray.Visible=true;Hide();}};
         FormClosing+=ClosingWindow;
         FormClosed+=(s,e)=>{tray.Visible=false;tray.Dispose();tick.Dispose();if(preview!=null)preview.Dispose();};
-        ResumeLayout();
+        InitUpdates();ResumeLayout();
         Shown+=(s,e)=>{
             try{cfg=Config.Read();SetFile(cfg.file);}
             catch(Exception ex){Error(ex);cfg=new Config();SetFile("");}
@@ -129,7 +129,7 @@ class CloudNap : Form {
     }
     void Reveal(){Show();WindowState=FormWindowState.Normal;Activate();}
     void ResetState(){
-        tick.Stop();if(live!=null)live.Dispose();live=null;tray.Visible=false;
+        check.Enabled=!checking;tick.Stop();if(live!=null)live.Dispose();live=null;tray.Visible=false;
         controls.Enabled=true;run.Text="开启实时模式";run.Enabled=true;
         status.Text="实时样式已撤销。完全退出 WorkBuddy 后，本机调试连接随之关闭。";
         if(cfg.prefs.mode==0)cfg.prefs.mode=1;RefreshView();
@@ -140,7 +140,7 @@ class CloudNap : Form {
         try{
             if(live!=null){await Stop();return;}
             status.Text="正在连接 WorkBuddy 主窗口…";
-            live=new Live();await live.Start();await live.Apply(cfg);cfg.Save();
+            check.Enabled=false;live=new Live();await live.Start();await live.Apply(cfg);cfg.Save();
             run.Text="停止实时模式";tray.Visible=true;
             status.Text="请点 WorkBuddy 标题栏的「绵云」调节。最小化后可从托盘返回。";
             tick.Start();WindowState=FormWindowState.Minimized;
@@ -192,5 +192,7 @@ class CloudNap : Form {
         BeginInvoke(new Action(Close));
     }
 }
+
+
 
 
