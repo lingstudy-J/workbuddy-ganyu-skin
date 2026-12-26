@@ -1,8 +1,8 @@
-# 甘雨 · 绵云（CloudNap）
+# WorkBuddy 甘雨皮肤
 
-**简体中文** | [English](#english) | [下载 CloudNap.exe](https://github.com/lingstudy-J/CloudNap/releases/latest/download/CloudNap.exe) | [MIT](LICENSE)
+**简体中文** | [English](#english) | [下载 CloudNap.exe](https://github.com/lingstudy-J/workbuddy-ganyu-skin/releases/latest/download/CloudNap.exe) | [MIT](LICENSE)
 
-给 Windows 版 **WorkBuddy AI** 换上一整套「甘雨 · 绵云」外观的小工具：一张壁纸通铺整个窗口，左侧栏、会话区、输入框、气泡和代码块统一成淡紫奶蓝配色，支持午后 / 星夜 / 跟随系统，并可在标题栏里实时调节浓度、模糊和位置。
+**CloudNap · 绵云** 给 Windows 版 **WorkBuddy AI** 换上一整套「甘雨 · 绵云」外观的小工具：一张壁纸通铺整个窗口，左侧栏、会话区、输入框、气泡和代码块统一成淡紫奶蓝配色，支持午后 / 星夜 / 跟随系统，并可在标题栏里实时调节浓度、模糊和位置。
 
 ![日间效果](docs/preview-day.png)
 
@@ -77,7 +77,7 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| `CloudNap.exe` | 从 [Releases](https://github.com/lingstudy-J/CloudNap/releases) 下载或自行编译 |
+| `CloudNap.exe` | 从 [Releases](https://github.com/lingstudy-J/workbuddy-ganyu-skin/releases) 下载或自行编译 |
 | `Window.cs` | 主窗口：参数滑块、模式按钮、托盘、实时模式与直启流程 |
 | `Live.cs` | 实时模式：定位 WorkBuddy 主窗口、本机调试连接、应用与撤销样式 |
 | `Skin.cs` | 偏好读写、皮肤渲染、直启缓存写入 / 还原、主题切换与恢复 |
@@ -106,11 +106,11 @@ build.cmd
 
 ## English
 
-[Download CloudNap.exe for Windows x64](https://github.com/lingstudy-J/CloudNap/releases/latest/download/CloudNap.exe)
+[Download CloudNap.exe for Windows x64](https://github.com/lingstudy-J/workbuddy-ganyu-skin/releases/latest/download/CloudNap.exe)
 
 CloudNap saves preferences and the custom wallpaper path in `%LOCALAPPDATA%\CloudNap\appearance.json`. The local debugging port remains open until WorkBuddy exits completely. Use live mode only on a trusted device.
 
-[简体中文](#甘雨--绵云cloudnap) | **English**
+[简体中文](#workbuddy-甘雨皮肤) | **English**
 
 A small Windows utility that dresses **WorkBuddy AI** in a complete "Ganyu · Cloudnap" look: one wallpaper spans the whole window, while the sidebar, conversation area, composer, bubbles and code blocks share a soft lavender-and-cream palette. It supports Afternoon (light), Starry Night (dark) and Follow System modes, with live sliders for intensity, blur and position.
 
