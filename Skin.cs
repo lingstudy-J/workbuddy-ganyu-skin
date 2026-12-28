@@ -115,9 +115,7 @@ public class Cache {
         if(files.Count==1)return files[0];
         var marked=files.FindAll(f=>{var t=File.ReadAllText(f);return t.Contains("\"appearanceTheme\"")||t.Contains("\"appearance.themeSelection\"");});
         if(marked.Count==1)return marked[0];
-        var pool=marked.Count>0?marked:files;
-        pool.Sort((a,b)=>File.GetLastWriteTimeUtc(b).CompareTo(File.GetLastWriteTimeUtc(a)));
-        return pool[0];
+        return null; // 无法确定当前账号时只写皮肤，不猜测用户。
     }
     static string UidOf(string file,ThemeState prev){
         if(prev!=null&&prev.hasSelection){
@@ -141,9 +139,16 @@ public class Cache {
         if(file==null)return;
         Regular(file);
         var dict=Config.Json.Deserialize<Dictionary<string,object>>(File.ReadAllText(file));
-        if(dict==null)return;
+        if(dict==null)throw new InvalidDataException("WorkBuddy 偏好文件为空。");
+        object current,selection,key;
+        dict.TryGetValue("appearance.themeSelection",out selection);
+        var selected=selection as Dictionary<string,object>;
+        if(dict.TryGetValue("appearanceTheme",out current)&&theme.Equals(current)&&selected!=null&&selected.TryGetValue("resourceKey",out key)&&theme.Equals(key)){
+            ThemeSwitched=true;return;
+        }
         ThemeState prev=null;
         if(File.Exists(state)){Regular(state);prev=Config.Json.Deserialize<ThemeState>(File.ReadAllText(state));}
+        if(prev!=null&&!String.Equals(file,prev.file,StringComparison.OrdinalIgnoreCase))throw new IOException("主题备份属于其他账号，请手动选择同心圆。");
         if(prev==null){
             prev=new ThemeState{file=file,hasTheme=dict.ContainsKey("appearanceTheme"),hasMode=dict.ContainsKey("theme"),hasSelection=dict.ContainsKey("appearance.themeSelection")};
             if(prev.hasTheme)prev.theme=dict["appearanceTheme"];
@@ -205,14 +210,31 @@ public class Cache {
         if(!File.Exists(target))throw new IOException("找不到对应版本的「同心圆」。请在 WorkBuddy 设置 → 外观中选择一次，然后从托盘退出再试。");
         for(var d=new DirectoryInfo(dir);d!=null&&d.Name!="";d=d.Parent){Regular(d.FullName);if(d.Name==".workbuddy-ai")break;}
         Regular(target);
-        var before=File.ReadAllText(target);var previous=Check(before);
+        var before=File.ReadAllText(target);
+        string overlayBackup=null;
+        var baseline=before;
+        // 仅接受已知覆盖工具留下的完整备份链。其他第三方样式继续拒绝覆盖。
+        if(before.StartsWith("/* ganyu-skin-slot v1.2.0 */",StringComparison.Ordinal)){
+            var nested=target+".ganyu-backup";
+            var meta=Path.Combine(dir,"ganyu-slot.json");
+            Regular(nested);Regular(meta);
+            var info=Config.Json.Deserialize<Dictionary<string,object>>(File.ReadAllText(meta));
+            baseline=File.ReadAllText(nested);
+            if(info==null||!theme.Equals(info["themeKey"])||!"skin.v2.css.ganyu-backup".Equals(info["backup"])||
+                !before.StartsWith(Convert.ToString(info["marker"]),StringComparison.Ordinal)||
+                Convert.ToInt64(info["bytes"])!=new FileInfo(target).Length||!baseline.StartsWith(marker,StringComparison.Ordinal))
+                throw new IOException("甘雨皮肤备份链不匹配，已停止覆盖。");
+            overlayBackup=target+".ganyu-preserved-"+Guid.NewGuid().ToString("N")+".bak";
+        }
+        var previous=Check(baseline);
         if(cfg==null){
             if(previous!=null){
-                File.Replace(backup,target,null);
+                if(File.ReadAllText(target)!=before)throw new IOException("主题已变化，请重试。");
+                File.Replace(backup,target,overlayBackup);
                 if(!Stock(File.ReadAllText(target)))throw new IOException("还原后原版校验失败。");
                 File.Delete(ImagePath(previous));
             }
-            try{RestoreTheme();}catch{ThemeRestored=false;}
+            RestoreTheme();
             return;
         }
         var bytes=cfg.ImageBytes();string id=Digest(bytes)+(bytes[0]==137?".png":".jpg"),image=ImagePath(id);
@@ -226,13 +248,13 @@ public class Cache {
         }
         try{
             if(File.ReadAllText(target)!=before)throw new IOException("官方主题已变化，请重试。");
-            Config.Atomic(target,next,previous==null?backup:null);
+            Config.Atomic(target,next,previous==null?backup:overlayBackup);
         }catch{
             if(previous!=id&&File.ReadAllText(target)==before)File.Delete(image);
             throw;
         }
         if(Check(File.ReadAllText(target))!=id)throw new IOException("写入后校验失败。");
         if(previous!=null&&previous!=id)File.Delete(ImagePath(previous));
-        try{SwitchTheme();}catch{ThemeSwitched=false;}
+        try{SwitchTheme();}catch(Exception ex){throw new IOException("皮肤已写入，自动切换失败。请在外观中选择同心圆。"+ex.Message,ex);}
     }
 }

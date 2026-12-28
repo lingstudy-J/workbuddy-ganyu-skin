@@ -75,7 +75,7 @@ public sealed class Live : IDisposable {
                         Dispose();
                     }
                 }
-            }catch(WebException e){why=e.Status.ToString();}catch(WebSocketException e){why=e.Message;Dispose();}
+            }catch(WebException e){why=e.Status.ToString();}catch(WebSocketException e){why=e.Message;Dispose();}catch(OperationCanceledException){why="连接超时";Dispose();}
             await Task.Delay(650);
         }
         throw new IOException("未找到可用的 WorkBuddy 主界面，请登录后重试。"+why);
@@ -93,7 +93,7 @@ public sealed class Live : IDisposable {
                     WebSocketReceiveResult r;
                     do{
                         r=await socket.ReceiveAsync(chunk,token.Token);
-                        if(r.MessageType==WebSocketMessageType.Close)throw new IOException("窗口已关闭。");
+                        if(r.MessageType==WebSocketMessageType.Close)throw new WebSocketException("窗口已关闭。");
                         buf.Write(chunk.Array,0,r.Count);
                         if(buf.Length>1048576)throw new IOException("返回内容超过限制。");
                     }while(!r.EndOfMessage);

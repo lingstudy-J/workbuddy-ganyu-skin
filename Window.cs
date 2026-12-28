@@ -121,15 +121,22 @@ partial class CloudNap : Form {
     }
     void CacheMode(bool restore){
         if(Live.Running())throw new IOException("请先从托盘完全退出 WorkBuddy AI，然后重试。");
-        if(!restore&&MessageBox.Show(this,"将备份原版「同心圆」，把当前皮肤保存到它的本地缓存，并把 WorkBuddy 的主题切换为「同心圆」，下次启动直接生效。官方应用升级或清理缓存后可能失效。继续吗？","官方直启",MessageBoxButtons.OKCancel,MessageBoxIcon.Information)!=DialogResult.OK)return;
+        if(!restore&&MessageBox.Show(this,"将备份原版「同心圆」，把当前皮肤保存到它的本地缓存，如检测到已知甘雨覆盖，会先保留其样式备份。将 WorkBuddy 的主题切换为「同心圆」，下次启动直接生效。官方应用升级或清理缓存后可能失效。继续吗？","官方直启",MessageBoxButtons.OKCancel,MessageBoxIcon.Information)!=DialogResult.OK)return;
         var store=new Cache(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
         if(!restore)cfg.Save();
         store.Write(restore?null:cfg);
         MessageBox.Show(this,restore?(store.ThemeRestored?"已恢复原版「同心圆」，并还原了之前的主题选择。":"已恢复原版「同心圆」。"):store.ThemeSwitched?"已保存，并把 WorkBuddy 的主题设为「同心圆」。直接打开官方 WorkBuddy AI 即为绵云皮肤，之后无需启动绵云。":"已保存。未找到可写的 WorkBuddy 偏好设置，请打开 WorkBuddy 后在 设置 → 外观 → 全部主题 选择「同心圆」。","甘雨 · 绵云");
     }
-    void Reveal(){Show();WindowState=FormWindowState.Normal;Activate();}
+    void Reveal(){Show();WindowState=FormWindowState.Normal;Activate();if(live==null)tray.Visible=false;}
+    // WorkBuddy 升级、重启或主动退出都可能结束旧进程，不能因此关闭控制器。
+    void SessionEnded(){
+        ResetState();
+        status.Text="WorkBuddy 已退出或重启。点击开启实时模式可重新连接。";
+        if(tray.Visible)tray.ShowBalloonTip(4000,"绵云仍在运行",status.Text,ToolTipIcon.Info);
+    }
     void ResetState(){
-        check.Enabled=!checking;tick.Stop();if(live!=null)live.Dispose();live=null;tray.Visible=false;
+        check.Enabled=!checking;tick.Stop();if(live!=null)live.Dispose();live=null;
+        tray.Visible=!Visible||WindowState==FormWindowState.Minimized;
         controls.Enabled=true;run.Text="开启实时模式";run.Enabled=true;
         status.Text="实时样式已撤销。完全退出 WorkBuddy 后，本机调试连接随之关闭。";
         if(cfg.prefs.mode==0)cfg.prefs.mode=1;RefreshView();
@@ -163,10 +170,18 @@ partial class CloudNap : Form {
     async void Poll(object sender,EventArgs e){
         if(busy||live==null)return;busy=true;Exception failure=null;try{
         try{
-            if(live.Ended){ResetState();allowClose=true;Close();return;}
+            if(live.Ended){SessionEnded();return;}
             Live.Reply reply=null;bool reconnect=false;
             try{reply=await live.Poll();}
-            catch(WebSocketException){reconnect=true;} if(reconnect)await live.Connect();
+            catch(WebSocketException){reconnect=true;}
+            catch(OperationCanceledException){reconnect=true;}
+            catch(IOException){if(live.Connected&&!live.Ended)throw;reconnect=true;}
+            if(reconnect){
+                if(live.Ended){SessionEnded();return;}
+                status.Text="主窗口连接中断，正在重新连接…";
+                await live.Connect();
+                status.Text="已经重新连接 WorkBuddy。";
+            }
             if(reply==null){await live.Apply(cfg);return;}
             if(Config.Json.Serialize(cfg.prefs)!=Config.Json.Serialize(reply.prefs)){cfg.prefs=reply.prefs;cfg.Save();}
             if(reply.action=="pick"||reply.action=="default"){
@@ -178,7 +193,11 @@ partial class CloudNap : Form {
                     SetFile(path);cfg.Save();
                 }
             }
-        }catch(Exception ex){failure=ex;} if(failure!=null)await Fail(failure);}
+        }catch(Exception ex){failure=ex;}
+        if(failure!=null){
+            if(live!=null&&live.Ended)SessionEnded();
+            else await Fail(failure);
+        }}
         finally{busy=false;}
     }
     async void ClosingWindow(object sender,FormClosingEventArgs e){
