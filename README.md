@@ -51,7 +51,7 @@
    - 若 WorkBuddy 没有运行：工具会用本机调试参数（仅监听 `127.0.0.1`）启动它并自动挂载皮肤。
    - 若 WorkBuddy 正以普通方式运行：请先从系统托盘完全退出 WorkBuddy 再重试（工具不会强制关闭你的任务）。
 3. 皮肤生效后，点击 WorkBuddy 标题栏上的 **绵云** 打开调节面板，拖动滑块即时生效；面板里还可以切换日 / 夜、选择或还原壁纸。
-4. 主窗口会最小化到托盘：左键托盘图标返回主窗口，右键可 **退出并撤销实时样式**（直接关闭 WorkBuddy 或等待超时也会自动撤销）。
+4. 点击主窗口右上角 **×** 会收起到托盘，绵云继续运行。左键点击托盘图标恢复窗口，右键选择 **退出并撤销实时样式** 才会退出。
 
 ### 官方直启（不想常驻后台时）
 
@@ -69,7 +69,7 @@
 | --- | --- | --- | --- |
 | 外观模式 | 午后 / 星夜 / 跟随系统 | 午后 | 日间浅色、夜间深色，或跟随系统明暗 |
 | 壁纸浓度 | 0–100% | 100% | 壁纸整体不透明度，越低越淡 |
-| 对话浓度 | 0–100% | 35% | 会话区与左侧栏透出壁纸的程度，越高壁纸越清晰；100% 时侧栏不再叠色板 |
+| 对话浓度 | 0–100% | 35% | 与壁纸浓度相乘，同时作用于会话区和左侧栏。两项均为 100% 时显示原图亮度（午后模式） |
 | 背景模糊 | 0–18 px | 0 px | 壁纸的模糊强度 |
 | 左右位置 | 0–100% | 50% | 壁纸的水平焦点 |
 | 上下位置 | 0–100% | 50% | 壁纸的垂直焦点 |
@@ -165,7 +165,7 @@ Use a writable folder. CloudNap checks the release size, SHA-256 and assembly ve
    - If WorkBuddy is not running, it is launched with local debugging flags (bound to `127.0.0.1` only) and the skin is applied automatically.
    - If WorkBuddy is already running normally, exit it completely from the system tray first; the tool never force-closes your tasks.
 3. Click **绵云** in the WorkBuddy title bar to open the panel. Sliders apply instantly; you can also switch light/dark, pick a wallpaper or reset it.
-4. The main window minimizes to the tray. Left-click the tray icon to reopen it; right-click to **exit and remove the live styles** (closing WorkBuddy or letting the heartbeat time out also removes them).
+4. Click **×** to hide CloudNap in the system tray. Left-click the tray icon to restore the window. To quit, right-click the icon and select **Exit and remove live styles**.
 
 #### Official direct launch
 
@@ -182,7 +182,7 @@ Use a writable folder. CloudNap checks the release size, SHA-256 and assembly ve
 | --- | --- | --- | --- |
 | Appearance | Afternoon / Starry Night / Follow System | Afternoon | Light, dark, or follow the OS |
 | Wallpaper opacity | 0–100% | 100% | Overall wallpaper opacity |
-| Conversation intensity | 0–100% | 35% | How strongly the wallpaper shows through the conversation area and sidebar; at 100% the sidebar has no tint overlay |
+| Conversation intensity | 0–100% | 35% | Multiplies wallpaper opacity across the conversation and sidebar. Set both to 100% for full opacity. |
 | Background blur | 0–18 px | 0 px | Blur applied to the wallpaper |
 | Horizontal position | 0–100% | 50% | Wallpaper focal point, horizontal |
 | Vertical position | 0–100% | 50% | Wallpaper focal point, vertical |

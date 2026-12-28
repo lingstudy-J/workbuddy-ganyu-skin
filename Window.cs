@@ -21,7 +21,7 @@ partial class CloudNap : Form {
     Panel controls;
     Live live;
     NotifyIcon tray;
-    bool busy,allowClose,sync;
+    bool busy,allowClose,sync,exitRequested;
     readonly System.Windows.Forms.Timer tick=new System.Windows.Forms.Timer{Interval=850};
     [DllImport("user32.dll")]static extern bool SetProcessDPIAware();
     [STAThread]static void Main(string[] args){
@@ -73,7 +73,7 @@ partial class CloudNap : Form {
         status=Txt(this,"实时模式使用本机调试连接，可在标题栏切换，不写入主题缓存。",24,576,472,40);
         tray=new NotifyIcon{Text="甘雨 · 绵云",Icon=Icon};
         tray.MouseClick+=(s,e)=>{if(e.Button==MouseButtons.Left)Reveal();};
-        var menu=new ContextMenuStrip();menu.Items.Add("打开绵云",null,(s,e)=>Reveal());menu.Items.Add("退出并撤销实时样式",null,(s,e)=>Close());tray.ContextMenuStrip=menu;
+        var menu=new ContextMenuStrip();menu.Items.Add("打开绵云",null,(s,e)=>Reveal());menu.Items.Add("退出并撤销实时样式",null,(s,e)=>RequestExit());tray.ContextMenuStrip=menu;
         tick.Tick+=Poll;
         Resize+=(s,e)=>{if(WindowState==FormWindowState.Minimized&&live!=null){tray.Visible=true;Hide();}};
         FormClosing+=ClosingWindow;
@@ -152,18 +152,18 @@ partial class CloudNap : Form {
             status.Text="请点 WorkBuddy 标题栏的「绵云」调节。最小化后可从托盘返回。";
             tick.Start();WindowState=FormWindowState.Minimized;
         }catch(Exception ex){failure=ex;} if(failure!=null)await Fail(failure);}
-        finally{busy=false;run.Enabled=true;}
+        finally{run.Enabled=true;FinishOperation();}
     }
     async Task Stop(){
         tick.Stop();
         if(live!=null&&live.Connected&&!live.Ended){
             if(await live.Remove()!="True")throw new IOException("样式移除未确认，请重新打开 WorkBuddy。");
         }
-        ResetState();Reveal();
+        ResetState();if(!exitRequested)Reveal();
     }
     async Task Fail(Exception ex){
         string issue=ex.Message;
-        try{await Stop();}catch(Exception remove){issue+="\n"+remove.Message;ResetState();Reveal();}
+        try{await Stop();}catch(Exception remove){issue+="\n"+remove.Message;ResetState();if(!exitRequested)Reveal();}
         status.Text="实时连接未完成。若仍有残留样式，请退出并重开 WorkBuddy。";
         Error(new IOException(issue));
     }
@@ -198,10 +198,25 @@ partial class CloudNap : Form {
             if(live!=null&&live.Ended)SessionEnded();
             else await Fail(failure);
         }}
-        finally{busy=false;}
+        finally{FinishOperation();}
+    }
+    // 托盘退出与普通关窗分开处理。轮询未结束时等待当前操作完成，避免并发操作连接。
+    void RequestExit(){
+        exitRequested=true;
+        if(!busy)Close();
+    }
+    void FinishOperation(){
+        busy=false;
+        if(exitRequested&&!IsDisposed)BeginInvoke(new Action(Close));
     }
     async void ClosingWindow(object sender,FormClosingEventArgs e){
         if(allowClose||e.CloseReason==CloseReason.WindowsShutDown)return;
+        if(!exitRequested&&e.CloseReason==CloseReason.UserClosing){
+            e.Cancel=true;
+            tray.Visible=true;
+            Hide();
+            return;
+        }
         if(busy){e.Cancel=true;return;}
         if(live==null)return;
         e.Cancel=true;busy=true;

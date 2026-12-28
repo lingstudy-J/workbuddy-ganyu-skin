@@ -69,14 +69,27 @@
 :root .conversation-list :is(.conversation-list-nav-item-active,.conversation-list-tab-button.active,.cb-agent-card--selected) {background-color:color-mix(in srgb,var(--cn-on) 82%,transparent)!important;color:var(--cn-link)!important}
 :root .conversation-list :is(.cb-agent-card__time-wrapper,.cb-agent-card__time-wrapper *, .conversation-section-label-text) {color:var(--cn-mid)!important}
 /* 壁纸和动效均不接收鼠标事件，焦点及滚动仍由宿主处理。 */
-:root .wb-home-route:not(.wb-calendar-route),:root .main-content--welcome:not(:has(.wb-home-route)){
- isolation:isolate;background:radial-gradient(ellipse at 50% 40%,var(--cn-halo),var(--cn-top))!important;
+/* 首页和对话共享一个壁纸层，独立窗口使用自己的容器。 */
+:root .layout-window-frame:has(.wb-home-route:not(.wb-calendar-route),.main-content--welcome,.conversation-page-chrome,.main-content--chat),
+:root :is(.main-content--chat,.wb-home-route:not(.wb-calendar-route),.main-content--welcome:not(:has(.wb-home-route))):not(.layout-window-frame *){
+ isolation:isolate;overflow:clip;background:var(--cn-top)!important;
 }
-:root .wb-home-route:not(.wb-calendar-route)::before,:root .main-content--welcome:not(:has(.wb-home-route))::before{
- content:"";pointer-events:none;position:absolute;z-index:-1;inset:var(--cn-offset) auto -2% calc(-1% - var(--cn-x)*.12);width:114%;
- background:var(--cn-art) var(--cn-x) 68%/cover no-repeat;
- mask-image:linear-gradient(transparent 2%,#000 39%);
- opacity:var(--cn-opacity);filter:var(--cn-art-filter) blur(var(--cn-blur));
+:root .layout-window-frame:has(.wb-home-route:not(.wb-calendar-route),.main-content--welcome,.conversation-page-chrome,.main-content--chat)::before,
+:root :is(.main-content--chat,.wb-home-route:not(.wb-calendar-route),.main-content--welcome:not(:has(.wb-home-route))):not(.layout-window-frame *)::before{
+ /* cover 在一条轴上没有裁切余量，偏离中点时向相反方向扩展画布，避免滑动无效或露白。 */
+ --cn-y:calc(var(--cn-offset)*2 + 16%);
+ --cn-pad:calc(var(--cn-blur)*2);
+ content:"";position:absolute;pointer-events:none;z-index:-1;
+ inset:calc(min(0%,50% - var(--cn-y))*.4 - var(--cn-pad))
+       calc(min(0%,var(--cn-x) - 50%)*.4 - var(--cn-pad))
+       calc(min(0%,var(--cn-y) - 50%)*.4 - var(--cn-pad))
+       calc(min(0%,50% - var(--cn-x))*.4 - var(--cn-pad));
+ background:var(--cn-art) var(--cn-x) var(--cn-y)/cover no-repeat;
+ opacity:var(--cn-opacity);
+ filter:var(--cn-art-filter) blur(var(--cn-blur)) opacity(var(--cn-local-opacity,100%));
+}
+:root .layout-window-frame:has(.wb-home-route:not(.wb-calendar-route),.main-content--welcome,.conversation-page-chrome,.main-content--chat) :is(.layout-window-frame__nav,.layout-window-frame__titlebar,.layout-window-frame__header,.layout-window-frame__body,.layout-window-frame__content,.layout-window-frame__main,.layout-window-frame__outlet,.layout-window-frame__mount,.wb-home-route,.main-content--welcome,.workbuddy-topbar){
+ background:transparent!important;
 }
 :root .wb-home-route:not(.wb-calendar-route)>.wb-home-route__bg-video{display:none!important}
 :root .wb-home-route :is(.wb-home-route__body,.wb-home-page,.wb-home-page__main-content,.workbuddy-topbar){background:transparent!important}
@@ -143,20 +156,24 @@
 }
 :root .wb-home-composer :is(.quick-actions__item,.wb-skill-rec-chip,.wb-home-composer__chip,.quick-actions__arrow):hover:not(:disabled){background:var(--cn-pink)!important}
 :root .wb-home-composer :is(.quick-actions__item--selected,.wb-skill-rec-chip--selected,.wb-home-composer__chip--active){color:var(--cn-link)!important;background:var(--cn-on)!important}
-:root .main-content--chat,:root .main-content--chat .workbuddy-topbar{background:var(--cn-base)!important}
-:root .main-content--chat .chat-container:not(:has(.cr-message-list)),:root .main-content--chat .cr-message-list{
- background:linear-gradient(var(--cn-base),color-mix(in srgb,var(--cn-base) calc(100% - var(--cn-chat)),transparent) 68%,var(--cn-base)), var(--cn-art) var(--cn-x) 66%/cover no-repeat,var(--cn-base)!important;
+/* 对话浓度只影响对话壁纸，文字、输入框与气泡不随背景变淡。 */
+:root .layout-window-frame:has(.conversation-page-chrome,.main-content--chat),
+:root .main-content--chat:not(.layout-window-frame *){
+ --cn-local-opacity:var(--cn-chat);
+ background:var(--cn-base)!important;
 }
-/* 通铺：壁纸铺在整窗框架层，侧栏与对话区只叠半透明色板，内部各层透明，壁纸跨栏连续。 */
-:root .layout-window-frame:has(.conversation-page-chrome){
- background:var(--cn-art) var(--cn-x) 68%/cover no-repeat,var(--cn-base)!important;
+:root .main-content--chat :is(.workbuddy-topbar,.chat-container,.cr-message-list),
+:root .layout-window-frame:has(.conversation-page-chrome,.main-content--chat) :is(.layout-window-frame__nav,.layout-window-frame__titlebar,.layout-window-frame__body,.conversation-page-chrome,.conversation-shell,.conversation-shell__main,.conversation-timeline,.workbuddy-topbar,.main-content--chat,.main-content--chat .cr-message-list,.main-content--chat .chat-container){
+ background:transparent!important;
 }
-:root .layout-window-frame:has(.conversation-page-chrome) :is(.layout-window-frame__nav,.layout-window-frame__titlebar,.conversation-page-chrome,.conversation-shell,.conversation-shell__main,.conversation-timeline,.workbuddy-topbar){background:transparent!important}
-:root .layout-window-frame:has(.conversation-page-chrome) .layout-window-frame__body{
- background:linear-gradient(var(--cn-base),color-mix(in srgb,var(--cn-base) calc(100% - var(--cn-chat)),transparent) 68%,var(--cn-base))!important;
+:root .layout-window-frame:has(.conversation-page-chrome,.main-content--chat,.wb-home-route:not(.wb-calendar-route),.main-content--welcome) :is(.conversation-sidebar,.conversation-list,.conversation-list-header,.conversation-list-topbar,.conversation-list-content,.conversation-list-footer,.conversation-section-label){
+ background:transparent!important;
+ box-shadow:none!important;
+ backdrop-filter:none!important;
 }
 :root :is(.main-content--chat,.conversation-page-chrome) :is(.cr-self-bubble,[class*="_userMessageBubble_"]){background:var(--cn-bubble)!important;color:var(--cn-ink)!important}
 @media(forced-colors:active){
+ :root .layout-window-frame:has(.wb-home-route:not(.wb-calendar-route),.main-content--welcome,.conversation-page-chrome,.main-content--chat)::before,
  :root .wb-home-route:not(.wb-calendar-route)::before,:root .main-content--welcome:not(:has(.wb-home-route))::before{content:none}
 }
 
