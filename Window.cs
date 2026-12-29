@@ -119,13 +119,25 @@ partial class CloudNap : Form {
         for(int i=0;i<5;i++)values[i].Text=ranges[i].Value+(i==2?" px":"%");
         banner.Invalidate();
     }
-    void CacheMode(bool restore){
+    async void CacheMode(bool restore){
+        if(busy)return;
+        try{
         if(Live.Running())throw new IOException("请先从托盘完全退出 WorkBuddy AI，然后重试。");
-        if(!restore&&MessageBox.Show(this,"将备份原版「同心圆」，把当前皮肤保存到它的本地缓存，如检测到已知甘雨覆盖，会先保留其样式备份。将 WorkBuddy 的主题切换为「同心圆」，下次启动直接生效。官方应用升级或清理缓存后可能失效。继续吗？","官方直启",MessageBoxButtons.OKCancel,MessageBoxIcon.Information)!=DialogResult.OK)return;
+        if(MessageBox.Show(this,restore?"将临时启动并退出 WorkBuddy，恢复同心圆主题包和本地样式。继续吗？":"将临时启动并退出 WorkBuddy，同步主题包。将备份原版「同心圆」，把当前皮肤保存到它的本地缓存，如检测到已知甘雨覆盖，会先保留其样式备份。将 WorkBuddy 的主题切换为「同心圆」，下次启动直接生效。官方应用升级或清理缓存后可能失效。继续吗？","官方直启",MessageBoxButtons.OKCancel,MessageBoxIcon.Information)!=DialogResult.OK)return;
         var store=new Cache(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+        busy=true;controls.Enabled=run.Enabled=false;
+        status.Text="正在同步直启主题，请勿操作临时打开的 WorkBuddy…";
         if(!restore)cfg.Save();
-        store.Write(restore?null:cfg);
+        using(var client=new Live())await client.SyncDirect(restore?null:cfg,()=>{
+            status.Text="请从托盘退出 WorkBuddy，绵云将自动继续。";
+            if(tray.Visible)tray.ShowBalloonTip(5000,"绵云",status.Text,ToolTipIcon.Info);
+            else MessageBox.Show(this,status.Text,"同步直启主题");
+        });
+        try{store.Write(restore?null:cfg);}
+        catch(Exception ex){throw new IOException("已同步主题包，但桌面样式或偏好未完成。"+ex.Message,ex);}
         MessageBox.Show(this,restore?(store.ThemeRestored?"已恢复原版「同心圆」，并还原了之前的主题选择。":"已恢复原版「同心圆」。"):store.ThemeSwitched?"已保存，并把 WorkBuddy 的主题设为「同心圆」。直接打开官方 WorkBuddy AI 即为绵云皮肤，之后无需启动绵云。":"已保存。未找到可写的 WorkBuddy 偏好设置，请打开 WorkBuddy 后在 设置 → 外观 → 全部主题 选择「同心圆」。","甘雨 · 绵云");
+        }catch(Exception ex){Error(ex);}
+        finally{if(busy){controls.Enabled=run.Enabled=true;status.Text="";FinishOperation();}}
     }
     void Reveal(){Show();WindowState=FormWindowState.Normal;Activate();if(live==null)tray.Visible=false;}
     // WorkBuddy 升级、重启或主动退出都可能结束旧进程，不能因此关闭控制器。
@@ -226,7 +238,3 @@ partial class CloudNap : Form {
         BeginInvoke(new Action(Close));
     }
 }
-
-
-
-

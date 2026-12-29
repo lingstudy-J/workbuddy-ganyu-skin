@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Windows.Forms;
 
-public sealed class Live : IDisposable {
+public sealed partial class Live : IDisposable {
     static readonly string Root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","WorkBuddyAI");
     static readonly string Entry=Path.Combine(Root,"WorkBuddyAI.exe");
     public static bool Running(){return Process.GetProcessesByName("WorkBuddyAI-app").Length>0||Process.GetProcessesByName("WorkBuddyAI").Length>0;}
@@ -40,9 +40,11 @@ public sealed class Live : IDisposable {
         }
         return false;
     }
-    public async Task Start(){
+    public Task Start(){return Start(false);}
+    async Task Start(bool direct){
         if(!File.Exists(Entry))throw new IOException("未找到当前用户安装的 WorkBuddy AI。");
         if(Running()){
+            if(direct)throw new IOException("请先完全退出 WorkBuddy。");
             if(!await Task.Run(()=>Find(0)))throw new IOException("WorkBuddy 正在普通模式运行。请从系统托盘完全退出后再开启实时模式。不会强制关闭你的任务。");
         }else{
             var listener=new TcpListener(IPAddress.Loopback,0);listener.Start();int p=((IPEndPoint)listener.LocalEndpoint).Port;listener.Stop();
@@ -84,7 +86,7 @@ public sealed class Live : IDisposable {
     async Task<string> Eval(string js){
         if(!Connected||Ended)throw new IOException("主题会话已断开。");
         var id=++seq;
-        var payload=Encoding.UTF8.GetBytes(Config.Json.Serialize(new{id=id,method="Runtime.evaluate",@params=new{expression=js,returnByValue=true}}));
+        var payload=Encoding.UTF8.GetBytes(Config.Json.Serialize(new{id=id,method="Runtime.evaluate",@params=new{expression=js,awaitPromise=true,returnByValue=true}}));
         using(var token=new CancellationTokenSource(12000)){
             await socket.SendAsync(new ArraySegment<byte>(payload),WebSocketMessageType.Text,true,token.Token);
             var chunk=new ArraySegment<byte>(new byte[8192]);
@@ -125,7 +127,3 @@ public sealed class Live : IDisposable {
     public Task<string> Wallpaper(Config c){return Eval("window.__cloudNapV1.picture("+Config.Json.Serialize(Config.Data(c.ImageBytes()))+")");}
     public void Dispose(){if(socket!=null){socket.Dispose();socket=null;}}
 }
-
-
-
-

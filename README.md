@@ -57,11 +57,11 @@
 
 1. 从系统托盘 **完全退出** WorkBuddy。
 2. 打开 `CloudNap.exe`，调好参数，点击 **保存为官方直启** 并确认。
-   - 工具会备份原版「同心圆」皮肤，写入绵云皮肤，并把 WorkBuddy 当前主题切换为「同心圆」（原主题选择会被记录下来）。
+   - 保存和还原会通过本机调试端口临时启动并退出 WorkBuddy，同步渲染端主题包和桌面样式。直启壁纸限 10 MB。工具会备份原版「同心圆」皮肤，写入绵云皮肤，并把 WorkBuddy 当前主题切换为「同心圆」（原主题选择会被记录下来）。
 3. 直接打开 WorkBuddy 即为绵云皮肤，之后无需启动本工具。
 4. 想恢复时打开 `CloudNap.exe` 点击 **还原同心圆**，原版皮肤与之前的主题选择会一并恢复。
 
-> 官方应用升级或清理主题缓存后，直启皮肤可能失效，重新保存一次即可。
+> 官方应用升级或清理主题缓存后，直启皮肤可能失效，请先在外观中重新应用同心圆，再保存。若官方主题包改变，需要等待适配。
 
 ### 参数说明
 
@@ -78,7 +78,7 @@
 ## 工作原理
 
 - **实时模式**：工具只连接 `127.0.0.1` 上的本机调试端口，确认目标是官方安装目录下的主窗口后，把 `cloud.css` 与当前参数构造成样式表注入 `document.adoptedStyleSheets` 末尾（因此能盖过官方皮肤自身的样式），并定时确认顺序不被挤掉；停止时从页面移除，不留下任何修改。
-- **官方直启**：把渲染后的样式写入 WorkBuddy 外观缓存中「同心圆」的 `skin.v2.css`（文件头带内容摘要，便于校验、备份与还原），同时修改用户偏好中的主题选择并记录原值。
+- **官方直启**：同步渲染端主题 ZIP，并把渲染后的样式写入 WorkBuddy 外观缓存中「同心圆」的 `skin.v2.css`（文件头带内容摘要，便于校验、备份与还原），同时修改用户偏好中的主题选择并记录原值。
 - **为什么直启占用「同心圆」而不是「浅色」**：WorkBuddy 的浅色 / 深色 / 跟随系统属于内置主题，样式编译在应用包内且启用了完整性校验，不存在可写入的皮肤缓存文件；只有目录中的个性皮肤才从本地 `skin.v2.css` 加载。因此直启占用可本地缓存的「同心圆」并自动切换，效果就是启动即皮肤。若账号云端记录的主题是「浅色」，启动时可能被云端记录拉回，手动在「设置 → 外观」选择一次「同心圆」即可同步到云端，之后一直生效。
 
 ## 项目结构
@@ -170,7 +170,7 @@ Use a writable folder. CloudNap checks the release size, SHA-256 and assembly ve
 #### Official direct launch
 
 1. Exit WorkBuddy completely from the system tray.
-2. Open `CloudNap.exe`, tune the parameters, then click **保存为官方直启** (Save for direct launch) and confirm. The original "Unity" theme is backed up, the Cloudnap skin is written, and WorkBuddy's selected theme is switched to "Unity" (the previous selection is recorded).
+2. Open `CloudNap.exe`, tune the parameters, then click **保存为官方直启** (Save for direct launch) and confirm. Saving and restoring temporarily start WorkBuddy with loopback debugging to sync its cached theme ZIP. Exit WorkBuddy from the tray if prompted. Wallpapers are limited to 10 MB in this mode. The original "Unity" theme is backed up, the Cloudnap skin is written, and WorkBuddy's selected theme is switched to "Unity" (the previous selection is recorded).
 3. Open WorkBuddy normally — the skin is already there, no need to start this tool again.
 4. Click **还原同心圆** (Restore Unity) to bring back the original theme file and the previous theme selection.
 
@@ -191,7 +191,7 @@ Use a writable folder. CloudNap checks the release size, SHA-256 and assembly ve
 ### How it works
 
 - **Live mode** connects only to the loopback debugging port, confirms the target is the main window of the official installation, then injects `cloud.css` and the current parameters as constructed stylesheets appended to the end of `document.adoptedStyleSheets` (so they win over the official skin's own sheet) and keeps them last. Stopping removes them cleanly.
-- **Official direct launch** writes the rendered style into the cached "Unity" theme's `skin.v2.css` (the header carries a content digest for verification, backup and restore) and updates the saved theme selection in the user preferences, recording the previous values.
+- **Official direct launch** syncs the cached theme ZIP and writes the rendered style into the cached "Unity" theme's `skin.v2.css` (the header carries a content digest for verification, backup and restore) and updates the saved theme selection in the user preferences, recording the previous values.
 - **Why "Unity" instead of the built-in Light theme**: WorkBuddy's Light / Dark / Follow System are built-in themes whose styles are compiled into the application package with integrity validation enabled — there is no skin cache file to write. Only catalog skins load a local `skin.v2.css`. Direct launch therefore occupies "Unity" and switches to it, which gives the same result: the skin is there on startup. If your account has "Light" recorded in the cloud, WorkBuddy may pull it back on launch; pick "Unity" once under Settings → Appearance and the choice syncs to the cloud from then on.
 
 ### Project layout
